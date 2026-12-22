@@ -1,5 +1,7 @@
 kernelsu-objs := core/init.o
 
+kernelsu-objs += compat/jailbreak.o compat/kdp.o compat/defex.o compat/rkp.o
+
 kernelsu-objs += feature/kernel_umount.o
 kernelsu-objs += feature/module_blacklist.o
 kernelsu-objs += feature/sulog.o
@@ -186,11 +188,11 @@ KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm6
 $(info -- KernelSU-Next new DCACHE flush: $(KSU_NEW_DCACHE_FLUSH))
 
 ifndef KSU_NEXT_MANAGER_SIZE
-KSU_NEXT_MANAGER_SIZE := 0x3e6
+KSU_NEXT_MANAGER_SIZE := 0x0367
 endif
 
 ifndef KSU_NEXT_MANAGER_HASH
-KSU_NEXT_MANAGER_HASH := 79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7
+KSU_NEXT_MANAGER_HASH := d053ee6f67dc2ca0b6efcc90dcdcc62f1470b42cc5090251ce8600f1673c8d84
 endif
 
 ifdef KSU_MANAGER_PACKAGE
