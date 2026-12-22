@@ -41,7 +41,9 @@ jobs:
       if: ${{ inputs.pack_lkm }}
       run: |
         cp aarch64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/aarch64/
-        cp x86_64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/x86_64/
+        if compgen -G "x86_64-android*-ksu-lkm/*_kernelsu.ko" > /dev/null; then
+          cp x86_64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/x86_64/
+        fi
 
     - name: Prepare susfs LKM fies
       if: ${{ inputs.pack_lkm }}
@@ -52,14 +54,12 @@ jobs:
       if: ${{ inputs.pack_ksuinit }}
       run: |
         mv ksuinit-aarch64/ksuinit ./userspace/ksud/bin/aarch64/
-        mv ksuinit-x86_64/ksuinit ./userspace/ksud/bin/x86_64/
-        mv ksuinit-riscv64/ksuinit ./userspace/ksud/bin/riscv64/
+        [ -f ksuinit-x86_64/ksuinit ] && mv ksuinit-x86_64/ksuinit ./userspace/ksud/bin/x86_64/ || true
+        [ -f ksuinit-riscv64/ksuinit ] && mv ksuinit-riscv64/ksuinit ./userspace/ksud/bin/riscv64/ || true
         
     - name: Setup rustup
       run: |
         rustup update stable
-        rustup target add x86_64-apple-darwin
-        rustup target add aarch64-apple-darwin
         rustup target add aarch64-linux-android
         if [ "${{ inputs.target }}" = "riscv64-linux-android" ]; then
           rustup toolchain install nightly-2026-09-23 --profile minimal --component rust-src
