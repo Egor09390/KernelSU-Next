@@ -144,6 +144,13 @@ pub fn foreach_module(
     let dir = std::fs::read_dir(modules_dir)?;
     for entry in dir.flatten() {
         let path = entry.path();
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|name| name.starts_with('.'))
+        {
+            continue;
+        }
         if !path.is_dir() {
             warn!("{} is not a directory, skip", path.display());
             continue;
@@ -848,6 +855,12 @@ fn install_module_to_system(zip: &str) -> Result<String> {
         return Ok(module_id.to_owned());
     }
 
+    if hot_install::try_auto_live_install(module_id, is_metamodule) {
+        println!("- Module installed successfully, no reboot required!");
+        info!("Module {module_id} auto live-installed successfully!");
+        return Ok(module_id.to_owned());
+    }
+
     let module_dir = Path::new(MODULE_DIR).join(module_id);
     // A metamodule doing its own hot install may have moved the marker into the live dir
     std::fs::remove_file(module_dir.join(defs::HOT_INSTALL_MARKER)).ok();
@@ -912,11 +925,20 @@ pub fn uninstall_module(id: &str) -> Result<()> {
     let module_path = Path::new(defs::MODULE_DIR).join(id);
     ensure!(module_path.exists(), "Module {id} not found");
 
-    // Mark for removal
-    let remove_file = module_path.join(defs::REMOVE_FILE_NAME);
-    File::create(remove_file).with_context(|| "Failed to create remove file")?;
-
-    info!("Module {id} marked for removal");
+    match hot_install::try_live_uninstall(id) {
+        Ok(true) => {}
+        Ok(false) => {
+            // Safe mode or metamodule: defer removal to reboot
+            let remove_file = module_path.join(defs::REMOVE_FILE_NAME);
+            File::create(remove_file).with_context(|| "Failed to create remove file")?;
+            info!("Module {id} marked for removal");
+        }
+        Err(e) => {
+            warn!("Live uninstall of {id} failed ({e:#}), falling back to reboot removal");
+            let remove_file = module_path.join(defs::REMOVE_FILE_NAME);
+            File::create(remove_file).with_context(|| "Failed to create remove file")?;
+        }
+    }
 
     if let Err(e) = regenerate_preinit() {
         warn!("regenerate preinit failed: {e:#}");
@@ -1094,6 +1116,13 @@ fn list_module(path: &str) -> Vec<HashMap<String, String>> {
     let mut modules: Vec<HashMap<String, String>> = Vec::new();
 
     for entry in dir.flatten() {
+        if entry
+            .file_name()
+            .to_str()
+            .is_some_and(|name| name.starts_with('.'))
+        {
+            continue;
+        }
         let path = entry.path();
         info!("path: {}", path.display());
 

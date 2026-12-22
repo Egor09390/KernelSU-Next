@@ -33,6 +33,8 @@ mod android {
     pub const METAMODULE_DIR: &str = concatcp!(ADB_DIR, "metamodule/");
     // Replaced module dirs are parked here until the next boot
     pub const HOT_INSTALL_TRASH_DIR: &str = concatcp!(WORKING_DIR, "hot_install_trash/");
+    // Same-mount trash inside MODULE_DIR to avoid EXDEV on separate module filesystems
+    pub const MODULE_HOT_TRASH_DIR: &str = concatcp!(MODULE_DIR, ".hot_trash/");
 
     // Preferred first: /metadata/vold (root:root 0700) hides best and does not
     // bump /metadata's nlink; else /metadata/watchdog (like Magisk); else /metadata.

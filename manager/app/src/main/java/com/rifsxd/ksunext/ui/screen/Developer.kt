@@ -130,7 +130,7 @@ fun DeveloperScreen(navigator: DestinationsNavigator) {
             }
 
             var softRebootAfterModuleFlash by rememberSaveable {
-                mutableStateOf(prefs.getBoolean("soft_reboot_after_module_flash", false))
+                mutableStateOf(prefs.getBoolean("soft_reboot_after_module_flash", true))
             }
             if (ksuVersion != null) {
                 SwitchItem(

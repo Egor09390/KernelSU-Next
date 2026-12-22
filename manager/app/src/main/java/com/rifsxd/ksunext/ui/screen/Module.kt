@@ -548,7 +548,7 @@ private fun ModuleList(
     val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     val developerOptionsEnabled = prefs.getBoolean("enable_developer_options", false)
-    val softRebootAfterModuleFlash = prefs.getBoolean("soft_reboot_after_module_flash", false)
+    val softRebootAfterModuleFlash = prefs.getBoolean("soft_reboot_after_module_flash", true)
 
     val loadingDialog = rememberLoadingDialog()
     val confirmDialog = rememberConfirmDialog()
@@ -643,7 +643,8 @@ private fun ModuleList(
         } else {
             failedUninstall.format(module.name)
         }
-        val actionLabel = if (success) {
+        val needsRebootAfterUninstall = module.isMetaModule || module.zygiskRequired || module.isZygisk
+        val actionLabel = if (success && needsRebootAfterUninstall) {
             reboot
         } else {
             null

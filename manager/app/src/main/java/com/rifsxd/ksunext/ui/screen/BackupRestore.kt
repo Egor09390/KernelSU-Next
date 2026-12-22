@@ -194,7 +194,7 @@ fun BackupRestoreScreen(navigator: DestinationsNavigator) {
         val context: Context = LocalContext.current
         val scope         = rememberCoroutineScope()
         val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val softRebootAfterModuleFlash = prefs.getBoolean("soft_reboot_after_module_flash", false)
+        val softRebootAfterModuleFlash = prefs.getBoolean("soft_reboot_after_module_flash", true)
         
         // Track which backup/restore type was last requested so the single
         // launcher knows what to do when the file-picker returns.
